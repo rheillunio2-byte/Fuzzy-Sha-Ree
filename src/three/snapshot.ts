@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import type { Bouquet } from '../config/catalog';
+import { lru } from '../lib/lru';
 import { buildBouquet, buildHairclip, buildKeychain } from './bouquet';
 
 export type Shot = { kind: 'bouquet' | 'keychain' | 'hairclip'; bouquet: Bouquet; w?: number; h?: number; turn?: number; zoom?: number };
@@ -11,7 +12,7 @@ export const webgl = (() => {
 })();
 
 let renderer: THREE.WebGLRenderer | null = null;
-const cache = new Map<string, string>();
+const cache = lru<string>(120);
 
 function render({ kind, bouquet, w = 480, h = 600, turn = 0, zoom = 1 }: Shot): string {
   renderer ??= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -40,10 +41,14 @@ const queue: (() => void)[] = [];
 let busy = false;
 function pump() {
   if (busy) return;
-  const job = queue.shift();
+  // newest first: whatever the visitor just opened or scrolled to
+  const job = queue.pop();
   if (!job) return;
   busy = true;
-  setTimeout(() => { job(); busy = false; pump(); }, 30);
+  // wait for a quiet moment so renders never stack up into one long freeze
+  const run = () => { job(); busy = false; pump(); };
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 600 });
+  else setTimeout(run, 60);
 }
 
 export function useShot(shot: Shot | null): string | null {

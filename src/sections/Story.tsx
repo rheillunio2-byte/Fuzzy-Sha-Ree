@@ -136,9 +136,18 @@ export function Footer({ onCategory }: { onCategory: (c: Category) => void }) {
           </svg>
         ))}
       </div>
-      <Sparkles count={14} /><Petals count={6} />
+      <Sparkles count={30} /><Petals count={8} />
+      <div className="moon" aria-hidden="true" />
+      <div className="foot-hero">
+        <p className="foot-word">Fuzzy Sha-Ree</p>
+        <p>Little Blooms, Made with Love.</p>
+        <div className="actions">
+          <button type="button" className="btn btn-ghost" onClick={() => goTo('studio')}>Create your bouquet</button>
+          <a className="btn btn-fb" href={BUSINESS.facebook} target="_blank" rel="noopener noreferrer"><Facebook /> Message us</a>
+        </div>
+      </div>
       <div className="foot-grid">
-        <div><img src={logo} alt="" width={84} height={84} loading="lazy" /><p className="brand">{BUSINESS.name}</p><p>{BUSINESS.tagline}</p></div>
+        <div><img src={logo} alt="" width={96} height={96} loading="lazy" /></div>
         <nav aria-label="Footer"><h3>Visit</h3>{NAV.map(([id, l]) => <button key={id} type="button" onClick={() => goTo(id)}>{l}</button>)}</nav>
         <div><h3>Creations</h3>{CATEGORIES.map((c) => <button key={c} type="button" onClick={() => onCategory(c)}>{c}</button>)}</div>
         <div><h3>Say hello</h3><a href={BUSINESS.facebook} target="_blank" rel="noopener noreferrer"><Facebook size={16} /> Facebook page</a><a href={TEL}><Phone size={16} /> {BUSINESS.phone}</a><h3>Founders</h3>{BUSINESS.founders.map((f) => <p key={f}>{f}</p>)}</div>

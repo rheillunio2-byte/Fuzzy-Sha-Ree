@@ -79,12 +79,20 @@ export const makeBouquet = (p: Partial<Bouquet> = {}): Bouquet => ({
   ...p,
 });
 
-export const bouquetPrice = (b: Bouquet) =>
-  PRICING.arrangement[b.arrangement] +
-  b.stems.reduce((s, f) => s + PRICING.stem[f.type], 0) +
-  PRICING.wrapping[b.wrap] +
-  (b.bow ? PRICING.bow : 0) + (b.accents ? PRICING.accents : 0) +
-  b.extras.reduce((s, e) => s + PRICING.extras[e], 0);
+/** Itemised estimate. The total is always the sum of these lines. */
+export function priceLines(b: Bouquet): { label: string; amount: number }[] {
+  const count = new Map<FlowerType, number>();
+  b.stems.forEach((s) => count.set(s.type, (count.get(s.type) ?? 0) + 1));
+  return [
+    { label: `${arrangementOf(b.arrangement).name} base`, amount: PRICING.arrangement[b.arrangement] },
+    ...[...count].map(([t, n]) => ({ label: `${n} × ${flowerName(t)}`, amount: PRICING.stem[t] * n })),
+    { label: WRAPS.find((w) => w.id === b.wrap)!.name, amount: PRICING.wrapping[b.wrap] },
+    ...(b.bow ? [{ label: 'Ribbon bow', amount: PRICING.bow }] : []),
+    ...(b.accents ? [{ label: 'Decorative accents', amount: PRICING.accents }] : []),
+    ...b.extras.map((e) => ({ label: EXTRAS.find((x) => x.id === e)!.name, amount: PRICING.extras[e] })),
+  ];
+}
+export const bouquetPrice = (b: Bouquet) => priceLines(b).reduce((s, l) => s + l.amount, 0);
 
 /* ---------- Product collection (SAMPLE entries: replace with your real items) ---------- */
 export const CATEGORIES = [
@@ -125,3 +133,7 @@ export const PRODUCTS: Product[] = [
   P('clip-bloom', 'Bloom Hair Clip', 'Other Handmade Accessories', 'A fuzzy blossom mounted on a simple clip.', ['#b48be0', '#f5a9c9', '#97d9bd'],
     { arrangement: 'single', stems: stems([['daisy', '#b48be0']]) }, 'hairclip'),
 ];
+
+/** A product in one of its colour options (the flowers take the chosen colour). */
+export const inColor = (p: Product, color?: string): Bouquet =>
+  color ? { ...p.preset, stems: p.preset.stems.map((s) => ({ ...s, color })) } : p.preset;

@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { FlowerType } from '../config/catalog';
+import { lru } from '../lib/lru';
+
+// fewer fibres on small screens keeps phones responsive
+const DETAIL = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 700px)').matches ? 0.7 : 1;
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -19,7 +23,7 @@ export function chenille(points: THREE.Vector3[], radius = 0.045, closed = false
   core.deleteAttribute('uv');
   paint(core, 0.82);
 
-  const count = Math.round(len * 250 * density);
+  const count = Math.round(len * 250 * density * DETAIL);
   const pos = new Float32Array(count * 9), nor = new Float32Array(count * 9), col = new Float32Array(count * 9);
   const p = new THREE.Vector3(), t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), side = new THREE.Vector3(), tip = new THREE.Vector3(), base = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
@@ -37,7 +41,8 @@ export function chenille(points: THREE.Vector3[], radius = 0.045, closed = false
     const v = [base.x - side.x, base.y - side.y, base.z - side.z, base.x + side.x, base.y + side.y, base.z + side.z, tip.x, tip.y, tip.z];
     pos.set(v, i * 9);
     for (let k = 0; k < 3; k++) nor.set([d.x, d.y, d.z], i * 9 + k * 3);
-    const s = 0.8 + rand() * 0.15;
+    // faint bands along the wire read as twisted pipe cleaner
+    const s = 0.78 + rand() * 0.14 + 0.09 * Math.sin(u * len * 70 + ang);
     col.set([s, s, s, s, s, s, 1.18, 1.18, 1.18], i * 9);
   }
   const hair = new THREE.BufferGeometry();
@@ -82,7 +87,18 @@ function pom(r: number, y: number, wire = 0.06) {
   return list;
 }
 
-export interface FlowerGeo { petals: THREE.BufferGeometry; center: THREE.BufferGeometry | null; centerColor: string }
+/** Darken towards the heart and lighten the tips so blooms have depth. */
+function depthShade(g: THREE.BufferGeometry) {
+  const pos = g.attributes.position, col = g.attributes.color;
+  let max = 0;
+  for (let i = 0; i < pos.count; i++) max = Math.max(max, Math.hypot(pos.getX(i), pos.getZ(i)));
+  for (let i = 0; i < pos.count; i++) {
+    const k = 0.76 + 0.34 * (Math.hypot(pos.getX(i), pos.getZ(i)) / max);
+    col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * k);
+  }
+}
+
+export interface FlowerGeo { calyx: THREE.BufferGeometry | null; petals: THREE.BufferGeometry; center: THREE.BufferGeometry | null; centerColor: string }
 const cache = new Map<FlowerType, FlowerGeo>();
 
 export function flowerGeometry(type: FlowerType): FlowerGeo {
@@ -92,6 +108,7 @@ export function flowerGeometry(type: FlowerType): FlowerGeo {
   const p: THREE.BufferGeometry[] = [];
   let c: THREE.BufferGeometry[] = [];
   let centerColor = '#f2bb2e';
+  const green: THREE.BufferGeometry[] = [];
   const ring = (n: number, o: Omit<Parameters<typeof petal>[0], 'angle'>, off = 0) => {
     for (let i = 0; i < n; i++) p.push(...petal({ ...o, angle: (i / n) * Math.PI * 2 + off }));
   };
@@ -138,13 +155,24 @@ export function flowerGeometry(type: FlowerType): FlowerGeo {
     c = pom(0.09, 0.06);
     centerColor = '#fff3c4';
   }
-  const geo = { petals: mergeGeometries(p)!, center: c.length ? mergeGeometries(c)! : null, centerColor };
+  const petals = mergeGeometries(p)!;
+  depthShade(petals);
+  // a small green calyx under each head
+  if (type !== 'lavender') {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2, y = type === 'tulip' ? -0.2 : -0.11;
+      green.push(chenille([V(0, y - 0.06, 0), V(Math.cos(a) * 0.11, y - 0.02, Math.sin(a) * 0.11), V(Math.cos(a) * 0.2, y + 0.05, Math.sin(a) * 0.2)], 0.028));
+    }
+  }
+  const calyx = green.length ? mergeGeometries(green)! : null;
+  green.forEach((g) => g.dispose());
+  const geo = { calyx, petals, center: c.length ? mergeGeometries(c)! : null, centerColor };
   [...p, ...c].forEach((g) => g.dispose());
   cache.set(type, geo);
   return geo;
 }
 
-const mats = new Map<string, THREE.MeshLambertMaterial>();
+const mats = lru<THREE.MeshLambertMaterial>(48, (m) => m.dispose());
 export function fuzz(color: string) {
   let m = mats.get(color);
   if (!m) {
@@ -161,11 +189,13 @@ export function buildFlower(type: FlowerType, color: string): THREE.Group {
   const g = flowerGeometry(type);
   const group = new THREE.Group();
   group.add(new THREE.Mesh(g.petals, fuzz(color)));
+  if (g.calyx) group.add(new THREE.Mesh(g.calyx, stemMaterial()));
   if (g.center) group.add(new THREE.Mesh(g.center, fuzz(g.centerColor)));
   return group;
 }
 
-const geoCache = new Map<string, THREE.BufferGeometry>();
+// disposed entries are simply re-uploaded by three.js if something still draws them
+const geoCache = lru<THREE.BufferGeometry>(220, (g) => g.dispose());
 export function cached(key: string, make: () => THREE.BufferGeometry) {
   let g = geoCache.get(key);
   if (!g) { seed = 31 + key.length * 13; g = make(); geoCache.set(key, g); }

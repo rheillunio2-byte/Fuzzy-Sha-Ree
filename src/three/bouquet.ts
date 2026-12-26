@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Bouquet, ArrangementId } from '../config/catalog';
+import { lru } from '../lib/lru';
 import { bowGeometry, buildFlower, cached, chenille, fuzz, leafGeometry, stemMaterial } from './flowers';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -49,7 +50,7 @@ function paper(rTop: number, rBottom: number, yBottom: number, back: number, fro
   return g;
 }
 
-const paperMats = new Map<string, THREE.Material>();
+const paperMats = lru<THREE.Material>(40, (m) => m.dispose());
 function paperMat(color: string, opacity: number, shine: number) {
   const key = `${color}-${opacity}-${shine}`;
   let m = paperMats.get(key);
