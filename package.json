@@ -1,16 +1,30 @@
 {
   "name": "fuzzy-sha-ree",
-  "version": "1.0.0",
-  "description": "",
+  "version": "1.1.0",
+  "description": "Website for Fuzzy Sha-Ree, a handmade fuzzy-wire bouquet business: 3D flower garden, live bouquet builder and order preparation.",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc",
+    "test": "vitest run",
     "build": "tsc && vite build",
     "build:single": "tsc && vite build --mode single",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "npm run typecheck && npm run test && vite build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "react",
+    "typescript",
+    "vite",
+    "threejs",
+    "react-three-fiber",
+    "tailwindcss",
+    "ecommerce",
+    "bouquet-builder",
+    "handmade",
+    "florist"
+  ],
+  "author": "Fuzzy Sha-Ree (Shaina Necole O. Mugot and Rheil Evans T. Lunio)",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "@fontsource/fraunces": "^6.0.0",
     "@fontsource/nunito": "^6.0.0",
@@ -31,8 +45,12 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  }
 }
