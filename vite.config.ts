@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: mode === 'single' ? 'dist-single' : 'dist',
     assetsInlineLimit: mode === 'single' ? 100_000_000 : 4096,
-    chunkSizeWarningLimit: 1300,
+    chunkSizeWarningLimit: 1000,
+    // keep the 3D libraries in their own file so they stay cached between site updates
+    rolldownOptions: mode === 'single' ? {} : { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/](three|@react-three)[\\/]/ }] } } },
   },
 }));
