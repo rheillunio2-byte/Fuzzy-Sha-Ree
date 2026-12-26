@@ -1,12 +1,12 @@
-import { colorName, flowerName, arrangementOf, WRAPS, EXTRAS, bouquetPrice, type Bouquet, type Stem } from '../config/catalog';
+import { colorName, flowerName, arrangementOf, WRAPS, EXTRAS, PRODUCTS, bouquetPrice, type Bouquet, type Stem } from '../config/catalog';
 import { money, SAMPLE_PRICES } from '../config/pricing';
 import { BUSINESS } from '../config/business';
 
-export interface CartItem { id: string; name: string; qty: number; productId?: string; bouquet?: Bouquet; unitPrice: number | null; color?: string }
+export interface CartItem { id: string; name: string; qty: number; productId?: string; bouquet?: Bouquet; color?: string }
 export interface Customer { name: string; phone: string; facebook: string; method: 'delivery' | 'pickup'; address: string; date: string; notes: string }
 
 export const customItem = (b: Bouquet, id: string, qty = 1): CartItem =>
-  ({ id, qty, bouquet: b, unitPrice: bouquetPrice(b), name: `Custom ${arrangementOf(b.arrangement).name}` });
+  ({ id, qty, bouquet: b, name: `Custom ${arrangementOf(b.arrangement).name}` });
 
 export function stemSummary(stems: Stem[]) {
   const m = new Map<string, number>();
@@ -32,18 +32,24 @@ export function bouquetLines(b: Bouquet): [string, string][] {
 }
 export const WRAP_NAME: Record<string, string> = { '#c5a6e8': 'Lilac', '#8b5bbd': 'Plum', '#f7c6da': 'Blush', '#fbf6ff': 'White', '#bcd9f5': 'Sky', '#cfeede': 'Mint' };
 
+/** Prices are never stored in the cart: they are worked out from the current configuration. */
+export const unitPrice = (i: CartItem): number | null =>
+  i.bouquet ? bouquetPrice(i.bouquet) : PRODUCTS.find((p) => p.id === i.productId)?.startingPrice ?? null;
+
 export function totals(cart: CartItem[]) {
   return {
-    total: cart.reduce((s, i) => s + (i.unitPrice ?? 0) * i.qty, 0),
-    unpriced: cart.some((i) => i.unitPrice == null),
+    total: cart.reduce((s, i) => s + (unitPrice(i) ?? 0) * i.qty, 0),
+    unpriced: cart.some((i) => unitPrice(i) == null),
   };
 }
 
 export function orderText(ref: string, cart: CartItem[], c: Customer) {
   const { total, unpriced } = totals(cart);
   const items = cart.map((i, n) => {
-    const detail = i.bouquet ? bouquetLines(i.bouquet).map(([k, v]) => `   - ${k}: ${v}`).join('\n') : '';
-    return `${n + 1}. ${i.name} × ${i.qty} (${i.unitPrice == null ? 'price on request' : money(i.unitPrice * i.qty)})${detail ? '\n' + detail : ''}`;
+    const price = unitPrice(i);
+    const rows: [string, string][] = i.bouquet ? bouquetLines(i.bouquet) : i.color ? [['Colour', colorName(i.color)]] : [];
+    const detail = rows.map(([k, v]) => `   - ${k}: ${v}`).join('\n');
+    return `${n + 1}. ${i.name} × ${i.qty} (${price == null ? 'price on request' : money(price * i.qty)})${detail ? '\n' + detail : ''}`;
   }).join('\n');
   return [
     `Hello ${BUSINESS.name}! I would like to order.`,
@@ -57,15 +63,16 @@ export function orderText(ref: string, cart: CartItem[], c: Customer) {
   ].filter((x) => x !== null).join('\n');
 }
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 /** Saves to Supabase when configured (see supabase/schema.sql). Never reports success otherwise. */
 export async function saveOrder(ref: string, cart: CartItem[], customer: Customer): Promise<'saved' | 'not-configured' | 'failed'> {
+  const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
   if (!URL_ || !KEY) return 'not-configured';
   try {
     const res = await fetch(`${URL_}/rest/v1/orders`, {
       method: 'POST',
+      signal: AbortSignal.timeout(10000),
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ reference: ref, customer, items: cart, estimated_total: totals(cart).total }),
     });

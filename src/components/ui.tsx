@@ -1,16 +1,29 @@
-import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useShot, type Shot } from '../three/snapshot';
 import { reducedMotion } from '../lib/hooks';
 import FlatBouquet from './FlatBouquet';
 
+/** A 3D still. It is only rendered once it is close to the screen. */
 export function Render({ shot, alt, photo }: { shot: Shot; alt: string; photo?: string }) {
-  const url = useShot(photo ? null : shot);
-  if (photo) return <img src={photo} alt={alt} loading="lazy" />;
-  return url
-    ? <img src={url} alt={alt} className="render-in" />
-    : <div role="img" aria-label={alt} className="flat-wrap"><FlatBouquet bouquet={shot.bouquet} /></div>;
+  const ref = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (near || !ref.current) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '250px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [near]);
+  const url = useShot(!photo && near ? shot : null);
+  if (photo) return <img src={photo} alt={alt} loading="lazy" decoding="async" />;
+  return (
+    <span ref={ref} className="render">
+      {url
+        ? <img src={url} alt={alt} className="render-in" />
+        : <span role={alt ? 'img' : undefined} aria-label={alt || undefined} className="flat-wrap"><FlatBouquet bouquet={shot.bouquet} /></span>}
+    </span>
+  );
 }
 
 export function Magnetic({ children, className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -28,6 +41,9 @@ export function Magnetic({ children, className = '', ...props }: ButtonHTMLAttri
   );
 }
 
+// several dialogs can overlap while one animates out, so the scroll lock is counted
+let openModals = 0;
+
 export function Modal({ title, onClose, children, side = false }: { title: string; onClose: () => void; children: ReactNode; side?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -35,6 +51,7 @@ export function Modal({ title, onClose, children, side = false }: { title: strin
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     ref.current!.focus();
+    openModals++;
     document.body.style.overflow = 'hidden';
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current();
@@ -45,7 +62,7 @@ export function Modal({ title, onClose, children, side = false }: { title: strin
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     };
     window.addEventListener('keydown', key);
-    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = ''; before?.focus(); };
+    return () => { window.removeEventListener('keydown', key); if (--openModals === 0) { document.body.style.overflow = ''; before?.focus({ preventScroll: true }); } };
   }, []);
   return (
     <motion.div className={`scrim ${side ? 'scrim-side' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
