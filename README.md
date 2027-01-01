@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/readme-header.svg" alt="FUZZY SHA-REE. Little Blooms, Made with Love." width="100%">
+<img src="assets/readme-header.svg" alt="FUZZY SHA-RHE. Little Blooms, Made with Love." width="100%">
 
-**The online flower boutique of Fuzzy Sha-Ree, a handmade fuzzy-wire bouquet business.**
+**The online flower boutique of Fuzzy Sha-Rhe, a handmade fuzzy-wire bouquet business.**
 Walk through a 3D flower garden, design your own bouquet and prepare your order.
 
 ![React](https://img.shields.io/badge/React-19-8a5fc0?logo=react&logoColor=white)
@@ -44,7 +44,7 @@ Walk through a 3D flower garden, design your own bouquet and prepare your order.
 
 ## About the project
 
-Fuzzy Sha-Ree was created from a love for creativity, thoughtful gifts and the beauty of handmade flowers. This website lets customers explore designs, try ideas in 3D and send a clear order request through Facebook or by phone.
+Fuzzy Sha-Rhe was created from a love for creativity, thoughtful gifts and the beauty of handmade flowers. This website lets customers explore designs, try ideas in 3D and send a clear order request through Facebook or by phone.
 
 ## Main features
 
@@ -208,7 +208,7 @@ All rights reserved. See [LICENSE](LICENSE).
 
 ## Founders and credits
 
-**Shaina Necole O. Mugot** and **Rheil Evans T. Lunio**, founders of Fuzzy Sha-Ree.
+**Shaina Necole O. Mugot** and **Rheil Evans T. Lunio**, founders of Fuzzy Sha-Rhe.
 
 Fonts: Pacifico, Fraunces and Nunito (SIL Open Font License, via Fontsource). Icons: Lucide.
 
@@ -216,7 +216,7 @@ Fonts: Pacifico, Fraunces and Nunito (SIL Open Font License, via Fontsource). Ic
 
 | | |
 |---|---|
-| Facebook | [Fuzzy Sha-Ree page](https://www.facebook.com/profile.php?id=61598285571346) |
+| Facebook | [Fuzzy Sha-Rhe page](https://www.facebook.com/profile.php?id=61598285571346) |
 | Phone | 09559818431 |
 
 <div align="center"><em>Little Blooms, Made with Love.</em></div>
