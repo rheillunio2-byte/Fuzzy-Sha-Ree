@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/contributing-header.svg" alt="GROW WITH FUZZY SHA-REE. Every contribution helps us bloom." width="100%">
+<img src="assets/contributing-header.svg" alt="GROW WITH FUZZY SHA-RHE. Every contribution helps us bloom." width="100%">
 
 [Ways to help](#types-of-contributions) · [Setup](#development-environment) · [Workflow](#contribution-workflow) · [Standards](#coding-standards) · [Conduct](#code-of-conduct) · [Back to README](README.md)
 
@@ -8,7 +8,7 @@
 
 ## Welcome
 
-Thank you for helping Fuzzy Sha-Ree grow. This website is the online home of a small handmade business, so careful contributions make a real difference.
+Thank you for helping Fuzzy Sha-Rhe grow. This website is the online home of a small handmade business, so careful contributions make a real difference.
 
 ## Why contributions matter
 
@@ -158,7 +158,7 @@ The project is all rights reserved. By contributing, you agree to the terms in [
 
 ## Contact and acknowledgments
 
-Fuzzy Sha-Ree was founded by **Shaina Necole O. Mugot** and **Rheil Evans T. Lunio**.
+Fuzzy Sha-Rhe was founded by **Shaina Necole O. Mugot** and **Rheil Evans T. Lunio**.
 [Facebook](https://www.facebook.com/profile.php?id=61598285571346) · 09559818431
 
 Thank you to everyone who helps us bloom.

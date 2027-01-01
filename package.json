@@ -1,7 +1,7 @@
 {
-  "name": "fuzzy-sha-ree",
+  "name": "fuzzy-sha-rhe",
   "version": "1.1.0",
-  "description": "Website for Fuzzy Sha-Ree, a handmade fuzzy-wire bouquet business: 3D flower garden, live bouquet builder and order preparation.",
+  "description": "Website for Fuzzy Sha-Rhe, a handmade fuzzy-wire bouquet business: 3D flower garden, live bouquet builder and order preparation.",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc",
@@ -23,7 +23,7 @@
     "handmade",
     "florist"
   ],
-  "author": "Fuzzy Sha-Ree (Shaina Necole O. Mugot and Rheil Evans T. Lunio)",
+  "author": "Fuzzy Sha-Rhe (Shaina Necole O. Mugot and Rheil Evans T. Lunio)",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "@fontsource/fraunces": "^6.0.0",
