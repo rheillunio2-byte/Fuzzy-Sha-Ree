@@ -1,5 +1,5 @@
 export const BUSINESS = {
-  name: 'Fuzzy Sha-Ree',
+  name: 'Fuzzy Sha-Rhe',
   tagline: 'Little Blooms, Made with Love.',
   facebook: 'https://www.facebook.com/profile.php?id=61598285571346',
   phone: '09559818431',

@@ -1,6 +1,6 @@
 /**
  * EDIT YOUR PRICES HERE.
- * Every number below is a SAMPLE placeholder, not a real Fuzzy Sha-Ree price.
+ * Every number below is a SAMPLE placeholder, not a real Fuzzy Sha-Rhe price.
  * Replace them, then set SAMPLE_PRICES to false to remove the "sample" notices.
  */
 export const SAMPLE_PRICES = true;

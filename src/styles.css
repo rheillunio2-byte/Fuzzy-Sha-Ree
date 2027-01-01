@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-:root{--plum:#43215f;--violet:#7a4aad;--lav:#b48be0;--lilac:#e9dcf8;--mist:#f6f0fd;--white:#fffbff;--pink:#f7c6da;--gold:#c9a45f;--silver:#d7d3e0;
+:root{--plum:#4a1468;--violet:#9a2f95;--lav:#b48be0;--lilac:#e9dcf8;--mist:#f6f0fd;--white:#fffbff;--pink:#f7c6da;--gold:#c9a45f;--silver:#d7d3e0;
   --serif:'Fraunces',Georgia,serif;--round:'Nunito',system-ui,sans-serif;--script:'Pacifico',cursive}
 @layer base{
   html{scroll-behavior:smooth}
@@ -199,3 +199,27 @@ fieldset{margin:12px 0;font-weight:700}
 @keyframes pop{from{opacity:0;transform:scale(.85)}}
 @keyframes sway{50%{rotate:2.5deg}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Fuzzy Sha-Rhe: cover hero, photo wall, cute motion */
+.hero{display:block;min-height:0;padding:76px 16px 56px;background:linear-gradient(#d9bdee,#f6e4f6 70%,var(--mist))}
+.hero-inner{position:relative;z-index:2;max-width:1200px;margin:auto;text-align:center}
+.cover img{display:block;width:100%;height:auto;border-radius:32px;border:8px solid #fff;box-shadow:0 24px 50px rgb(74 20 104/.25)}
+.hero .lede{margin:22px auto 0;font-size:1.15rem;font-weight:700}.hero .actions{justify-content:center}
+@media(max-width:700px){.cover img{max-width:440px;margin:auto;border-radius:50% 50% 32px 32px}}
+.polaroids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,44%),1fr));gap:26px 18px;max-width:1140px;margin:30px auto 0}
+.polaroid{position:relative;background:#fff;padding:9px 9px 10px;border-radius:18px;box-shadow:0 10px 26px rgb(74 20 104/.18);rotate:-1.6deg;transition:rotate .25s,translate .25s;font-weight:700;font-size:.9rem}
+.polaroid:nth-child(even){rotate:1.6deg}
+.polaroid::before{content:'';position:absolute;top:-8px;left:50%;width:64px;height:18px;translate:-50%;border-radius:4px;background:rgb(180 139 224/.65)}
+.polaroid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin-bottom:8px}
+.polaroid:hover,.polaroid:focus-visible{translate:0 -6px;animation:wiggle .5s ease-in-out}
+@keyframes wiggle{25%{rotate:-3deg}75%{rotate:3deg}}
+.lightbox-photo{width:100%;height:min(62vh,560px);object-fit:contain;margin-bottom:12px}
+.bee{position:absolute;z-index:3;top:18%;left:3%;pointer-events:none;animation:fly 18s ease-in-out infinite}
+.wing{fill:rgb(255 255 255/.9);stroke:#b48be0;stroke-width:2;transform-origin:32px 24px;animation:flap .16s linear infinite alternate}
+@keyframes flap{to{transform:scaleY(.6)}}
+@keyframes fly{25%{translate:40vw 60px}50%{translate:82vw -10px;scale:1}51%{scale:-1 1}75%{translate:42vw 220px;scale:-1 1}99%{scale:-1 1}}
+.pop{position:fixed;z-index:300;pointer-events:none;font-style:normal;font-size:1.2rem;color:#c92894;animation:pop .8s ease-out forwards}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.4)}to{transform:translate(var(--dx),var(--dy)) scale(1.3);opacity:0}}
+.logo-btn img{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -4px;rotate:6deg}}
+@media(prefers-reduced-motion:reduce){.bee{display:none}}
