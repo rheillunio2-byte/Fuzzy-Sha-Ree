@@ -13,6 +13,7 @@ import { isBouquet, isCart } from './lib/validate';
 import { Modal } from './components/ui';
 import { customItem, type CartItem } from './lib/orders';
 import { goTo, usePersisted, useActiveSection } from './lib/hooks';
+import { SoundToggle } from './components/Sounds';
 import logo from './assets/logo.webp';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -84,6 +85,7 @@ export default function App() {
         <nav aria-label="Main" className={menu ? 'open' : ''}>
           {NAV.slice(1).map(([id, l]) => <button key={id} type="button" aria-current={active === id ? 'true' : undefined} onClick={() => { setMenu(false); goTo(id); }}>{l}</button>)}
         </nav>
+        <SoundToggle />
         <motion.button key={count} type="button" className="icon-btn cart-btn" onClick={() => setPanel('cart')} aria-label={`Open your order, ${count} items`} initial={{ scale: count ? 1.3 : 1 }} animate={{ scale: 1 }}>
           <ShoppingBag size={20} />{count > 0 && <b>{count}</b>}
         </motion.button>
