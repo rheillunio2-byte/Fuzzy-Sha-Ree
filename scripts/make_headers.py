@@ -103,11 +103,11 @@ def readme_header():
     b += bloom(1020, 135, 1.3, '#fff6ee', 8, delay=.2)
     b += bloom(1112, 220, 1.05, '#8f55c9', delay=.4)
     # title as a sticker: white outline behind coloured script
-    for s, y, colour, d in [('FUZZY', 168, '#4f2076', .2), ('SHA-REE', 288, '#a63a90', .5)]:
+    for s, y, colour, d in [('FUZZY', 168, '#4f2076', .2), ('SHA-RHE', 288, '#a63a90', .5)]:
         t = text(serif, s, 108, 600, y, 6)
         b += f'<g class="rise" style="animation-delay:{d}s"><g fill="#fff" stroke="#fff" stroke-width="150" stroke-linejoin="round">{t}</g><g fill="{colour}">{t}</g></g>'
     b += f'<g class="rise" style="animation-delay:.9s"><rect x="360" y="326" width="480" height="54" rx="27" fill="#fffbff"/><g fill="#43215f">{text(script, "Little Blooms, Made with Love.", 27, 600, 361)}</g></g>'
-    return svg(w, h, 'FUZZY SHA-REE. Little Blooms, Made with Love.', b, bg)
+    return svg(w, h, 'FUZZY SHA-RHE. Little Blooms, Made with Love.', b, bg)
 
 
 def contributing_header():
@@ -122,9 +122,9 @@ def contributing_header():
         y = 305 - (i % 3) * 22 - i * 2
         b += stem(x, y, 400)
         b += bloom(x, y, .52 + (i % 3) * .08 + i * .012, colours[i % 6], 6 if i % 2 else 8, delay=round(.2 + i * .18, 2), kind='tulip' if i % 4 == 1 else 'open')
-    b += f'<g class="rise" style="animation-delay:.2s" fill="#fff">{text(serif, "GROW WITH FUZZY SHA-REE", 60, 600, 122, 3)}</g>'
+    b += f'<g class="rise" style="animation-delay:.2s" fill="#fff">{text(serif, "GROW WITH FUZZY SHA-RHE", 60, 600, 122, 3)}</g>'
     b += f'<g class="rise" style="animation-delay:.7s" fill="#f7c6da">{text(script, "Every contribution helps us bloom.", 32, 600, 184)}</g>'
-    return svg(w, h, 'GROW WITH FUZZY SHA-REE. Every contribution helps us bloom.', b, bg)
+    return svg(w, h, 'GROW WITH FUZZY SHA-RHE. Every contribution helps us bloom.', b, bg)
 
 
 Path('assets').mkdir(exist_ok=True)

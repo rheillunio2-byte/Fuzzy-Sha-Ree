@@ -7,7 +7,7 @@ import Collection from './sections/Collection';
 import Studio from './sections/Studio';
 import { About, Gallery, HowTo, Contact, Footer, NAV } from './sections/Story';
 import { CartDrawer, Checkout } from './components/Order';
-import { Cursor } from './components/Decor';
+import { Cursor, ClickHearts } from './components/Decor';
 import { makeBouquet, inColor, type Bouquet, type Category, type Product } from './config/catalog';
 import { isBouquet, isCart } from './lib/validate';
 import { Modal } from './components/ui';
@@ -80,7 +80,7 @@ export default function App() {
       <a className="skip" href="#studio" onClick={(e) => { e.preventDefault(); goTo('studio'); }}>Skip to the bouquet builder</a>
       <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
       <header className="topbar">
-        <button type="button" className="logo-btn" onClick={() => goTo('home')}><img src={logo} alt="" width={44} height={44} /><span>Fuzzy Sha-Ree</span></button>
+        <button type="button" className="logo-btn" onClick={() => goTo('home')}><img src={logo} alt="" width={44} height={44} /><span>Fuzzy Sha-Rhe</span></button>
         <nav aria-label="Main" className={menu ? 'open' : ''}>
           {NAV.slice(1).map(([id, l]) => <button key={id} type="button" aria-current={active === id ? 'true' : undefined} onClick={() => { setMenu(false); goTo(id); }}>{l}</button>)}
         </nav>
@@ -92,10 +92,10 @@ export default function App() {
 
       <main>
         <Hero />
+        <Gallery />
         <GardenSection />
         <Collection filter={filter} setFilter={setFilter} onAdd={addProduct} onCustomize={(p, color) => toStudio(inColor(p, color), null)} />
         <Studio bouquet={bouquet} setBouquet={setBouquet} editing={!!editing} onAdd={addCustom} onCheckout={checkout} onCancelEdit={() => setEditing(null)} />
-        <Gallery />
         <About />
         <HowTo />
         <Contact />
@@ -124,6 +124,7 @@ export default function App() {
       </AnimatePresence>
       <div className="toast" role="status">{toast && <motion.span initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{toast} <button type="button" onClick={() => setPanel('cart')}>View</button></motion.span>}</div>
       <Cursor />
+      <ClickHearts />
     </MotionConfig>
   );
 }

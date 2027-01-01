@@ -1,10 +1,22 @@
+import p0 from '../assets/photos/purple-lilies.webp';
+import p1 from '../assets/photos/midnight-tulips.webp';
+import p2 from '../assets/photos/tulip-dome.webp';
+import p3 from '../assets/photos/blue-ribbon-tulips.webp';
+import p4 from '../assets/photos/ocean-lilies.webp';
+import p5 from '../assets/photos/red-lilies.webp';
+import p6 from '../assets/photos/grand-blue.webp';
+import p7 from '../assets/photos/red-bloom.webp';
+import p8 from '../assets/photos/mini-pot.webp';
+import p9 from '../assets/photos/lily-holders.webp';
+import p10 from '../assets/photos/keychains.webp';
+import p11 from '../assets/photos/money-bouquet.webp';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Phone, MessageCircle, Search, Flower2, Palette, ClipboardCheck, HeartHandshake } from 'lucide-react';
 import { Heading, Modal, Render, Facebook } from '../components/ui';
 import { Petals, Sparkles } from '../components/Decor';
 import { BUSINESS, TEL } from '../config/business';
-import { PRODUCTS, CATEGORIES, makeBouquet, type Category } from '../config/catalog';
+import { CATEGORIES, makeBouquet, type Category } from '../config/catalog';
 import { goTo, reducedMotion } from '../lib/hooks';
 import logo from '../assets/logo.webp';
 
@@ -15,9 +27,9 @@ export function About() {
     <section id="about" className="about">
       <Heading title="Behind Every Bloom, There's a Little Love." />
       <div className="about-grid">
-        <motion.div className="about-logo" {...reveal}><img src={logo} alt="Fuzzy Sha-Ree logo: a bouquet of fuzzy-wire flowers" width={420} height={420} loading="lazy" /></motion.div>
+        <motion.div className="about-logo" {...reveal}><img src={logo} alt="Fuzzy Sha-Rhe logo: a bouquet of fuzzy-wire flowers" width={420} height={420} loading="lazy" /></motion.div>
         <div>
-          <p className="story">Fuzzy Sha-Ree was created from a love for creativity, thoughtful gifts, and the beauty of handmade flowers. We believe that even the simplest gestures can become meaningful memories. Through every carefully crafted fuzzy-wire flower, we hope to bring smiles, warmth, and a little happiness to someone's day.</p>
+          <p className="story">Fuzzy Sha-Rhe was created from a love for creativity, thoughtful gifts, and the beauty of handmade flowers. We believe that even the simplest gestures can become meaningful memories. Through every carefully crafted fuzzy-wire flower, we hope to bring smiles, warmth, and a little happiness to someone's day.</p>
           <ul className="founders">
             {BUSINESS.founders.map((f, i) => (
               <motion.li key={f} {...reveal} transition={{ delay: i * 0.15 }}>
@@ -32,13 +44,22 @@ export function About() {
   );
 }
 
-const FILTERS = ['All', 'Bouquets', 'Keychains', 'Accessories'] as const;
-/** GALLERY: add real photos by putting files in public/gallery and setting `photo` (and sample: false). */
-const SHOTS = PRODUCTS.map((p, i) => ({
-  id: p.id, title: p.name, sample: true, photo: undefined as string | undefined,
-  group: p.render === 'keychain' ? 'Keychains' : p.render === 'hairclip' ? 'Accessories' : 'Bouquets',
-  shot: { kind: p.render, bouquet: p.preset, w: 600, h: [760, 600, 700, 560][i % 4], turn: i % 2 ? 0.45 : -0.45 },
-}));
+const FILTERS = ['All', 'Bouquets', 'Pots', 'Keychains', 'Money bouquets'] as const;
+/** Real handmade pieces. To add one, drop a photo in assets/photos and add a row. */
+const SHOTS = [
+  { title: 'Purple lily bouquet', group: 'Bouquets', photo: p0 },
+  { title: 'Black and violet tulips', group: 'Bouquets', photo: p1 },
+  { title: 'Tulip dome bouquet', group: 'Bouquets', photo: p2 },
+  { title: 'Blue ribbon tulips', group: 'Bouquets', photo: p3 },
+  { title: 'Ocean blue lilies', group: 'Bouquets', photo: p4 },
+  { title: 'Red and white lilies', group: 'Bouquets', photo: p5 },
+  { title: 'Grand blue lily bouquet', group: 'Bouquets', photo: p6 },
+  { title: 'Single red bloom', group: 'Bouquets', photo: p7 },
+  { title: 'Mini flower pot', group: 'Pots', photo: p8 },
+  { title: 'Lily holders', group: 'Pots', photo: p9 },
+  { title: 'Keychain friends', group: 'Keychains', photo: p10 },
+  { title: 'Money bouquet', group: 'Money bouquets', photo: p11 },
+];
 
 export function Gallery() {
   const [f, setF] = useState<(typeof FILTERS)[number]>('All');
@@ -48,16 +69,16 @@ export function Gallery() {
   const item = open == null ? null : list[open];
   return (
     <section id="gallery" className="gallery">
-      <Heading title="Little Blooms, Beautiful Memories." />
-      <p className="sample-note">Sample renders for now. Photos of real finished orders will appear here.</p>
-      <div className="chips center" role="group" aria-label="Filter gallery">
+      <Heading title="Made by our hands" />
+      <p className="sample-note">These are examples of our work. Tell us your colours and we will make yours.</p>
+      <div className="chips center" role="group" aria-label="Filter photos">
         {FILTERS.map((x) => <button key={x} type="button" className="chip" aria-pressed={f === x} onClick={() => setF(x)}>{x}</button>)}
       </div>
-      <div className="masonry">
+      <div className="polaroids">
         {list.map((s, i) => (
-          <motion.button layout="position" type="button" key={s.id} className="shot" onClick={() => setOpen(i)} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <span className="shot-art" style={{ aspectRatio: `${s.shot.w} / ${s.shot.h}` }}><Render shot={s.shot} photo={s.photo} alt={s.title} /></span>
-            <span className="shot-label">{s.title}{s.sample && <em>Sample render</em>}</span>
+          <motion.button layout="position" type="button" key={s.title} className="polaroid" onClick={() => setOpen(i)}
+            initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', delay: i * 0.04 }}>
+            <img src={s.photo} alt={s.title} loading="lazy" /><span>{s.title}</span>
           </motion.button>
         ))}
       </div>
@@ -65,11 +86,11 @@ export function Gallery() {
         {item && (
           <Modal title={item.title} onClose={() => setOpen(null)}>
             <div className="lightbox" onKeyDown={(e) => { if (e.key === 'ArrowLeft') move(-1); if (e.key === 'ArrowRight') move(1); }}>
-              <div className="lightbox-art"><Render shot={item.shot} photo={item.photo} alt={item.title} /></div>
+              <img className="lightbox-photo" src={item.photo} alt={item.title} />
               <div className="row">
-                <button type="button" className="icon-btn" onClick={() => move(-1)} aria-label="Previous image"><ChevronLeft /></button>
-                <span className="small">{item.sample ? 'Sample render, not a customer order' : 'Finished by Fuzzy Sha-Ree'}</span>
-                <button type="button" className="icon-btn" onClick={() => move(1)} aria-label="Next image"><ChevronRight /></button>
+                <button type="button" className="icon-btn" onClick={() => move(-1)} aria-label="Previous photo"><ChevronLeft /></button>
+                <a className="btn btn-small btn-fb" href={BUSINESS.facebook} target="_blank" rel="noreferrer">Ask about this on Facebook</a>
+                <button type="button" className="icon-btn" onClick={() => move(1)} aria-label="Next photo"><ChevronRight /></button>
               </div>
             </div>
           </Modal>
@@ -107,7 +128,7 @@ export function Contact() {
       <div className="contact-art"><Render shot={{ kind: 'bouquet', bouquet: bunch, w: 600, h: 680 }} alt="A fuzzy-wire bouquet" /></div>
       <div>
         <h2>Let's Make Someone's Day Bloom!</h2>
-        <p className="brand">Fuzzy Sha-Ree</p>
+        <p className="brand">Fuzzy Sha-Rhe</p>
         <dl>
           <dt>Facebook</dt><dd><a href={BUSINESS.facebook} target="_blank" rel="noopener noreferrer"><Facebook size={18} /> {BUSINESS.facebook.replace('https://www.', '')}</a></dd>
           <dt>Phone</dt><dd><a href={TEL}><Phone size={18} /> {BUSINESS.phone}</a></dd>
@@ -121,7 +142,7 @@ export function Contact() {
   );
 }
 
-export const NAV = [['home', 'Home'], ['garden', 'Garden'], ['collection', 'Collection'], ['studio', 'Build a Bouquet'], ['gallery', 'Gallery'], ['about', 'About'], ['how', 'How to Order'], ['contact', 'Contact']];
+export const NAV = [['home', 'Home'], ['gallery', 'Our Work'], ['garden', 'Garden'], ['collection', 'Collection'], ['studio', 'Build a Bouquet'], ['about', 'About'], ['how', 'How to Order'], ['contact', 'Contact']];
 
 export function Footer({ onCategory }: { onCategory: (c: Category) => void }) {
   const colors = ['#b48be0', '#f5a9c9', '#f8f0e8', '#d9b8f5', '#f7cf46'];
@@ -139,7 +160,7 @@ export function Footer({ onCategory }: { onCategory: (c: Category) => void }) {
       <Sparkles count={30} /><Petals count={8} />
       <div className="moon" aria-hidden="true" />
       <div className="foot-hero">
-        <p className="foot-word">Fuzzy Sha-Ree</p>
+        <p className="foot-word">Fuzzy Sha-Rhe</p>
         <p>Little Blooms, Made with Love.</p>
         <div className="actions">
           <button type="button" className="btn btn-ghost" onClick={() => goTo('studio')}>Create your bouquet</button>

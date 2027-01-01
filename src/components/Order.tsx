@@ -142,7 +142,7 @@ export function Checkout({ cart, onClose, onClear }: { cart: CartItem[]; onClose
             <button type="button" className="link" onClick={copyPhone}>Copy phone number</button>
           </div>
           <p className="small" role="status">{copied}</p>
-          <p className="small">Your order is final only after Fuzzy Sha-Ree confirms it with you.</p>
+          <p className="small">Your order is final only after Fuzzy Sha-Rhe confirms it with you.</p>
           <div className="row">
             <button type="button" className="link" onClick={() => setDone(null)}>Edit my details</button>
             <button type="button" className="link" onClick={() => { onClear(); onClose(); }}>I have sent it, clear my basket</button>
