@@ -223,3 +223,4 @@ fieldset{margin:12px 0;font-weight:700}
 .logo-btn img{animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{translate:0 -4px;rotate:6deg}}
 @media(prefers-reduced-motion:reduce){.bee{display:none}}
+@media(max-width:400px){.topbar{gap:6px}.logo-btn{font-size:1rem}}
